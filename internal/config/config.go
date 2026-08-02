@@ -366,6 +366,7 @@ type HintsUI struct {
 	PaddingY         int    `json:"paddingY"         toml:"padding_y"`
 	BorderWidth      int    `json:"borderWidth"      toml:"border_width"`
 	Placement        string `json:"placement"        toml:"placement"`
+	LabelAnchor      string `json:"labelAnchor"      toml:"label_anchor"`
 	BackgroundColor  Color  `json:"backgroundColor"  toml:"background_color"`
 	TextColor        Color  `json:"textColor"        toml:"text_color"`
 	MatchedTextColor Color  `json:"matchedTextColor" toml:"matched_text_color"`

@@ -742,6 +742,7 @@ hints.clickable_roles: unknown role "AXButton": use "button"
 | `padding_y`          | int    | `-1`       | Vertical padding (-1 = auto)               |
 | `border_width`       | int    | `1`        | Border width in pixels                     |
 | `placement`          | string | `"bottom"` | Label placement: `top`, `center`, `bottom` |
+| `label_anchor`       | string | `"center"` | Horizontal label anchor: `center`, `left`. `left` pins the label to the target's left edge, keeping it visually attached to wide multi-line targets (e.g. web block links that wrap several text lines). |
 | `background_color`   | color  | derived    | Background color                           |
 | `text_color`         | color  | derived    | Text color                                 |
 | `matched_text_color` | color  | derived    | Text color for matched characters          |
@@ -755,6 +756,7 @@ padding_x = -1
 padding_y = -1
 border_width = 1
 placement = "bottom"
+label_anchor = "center"
 ```
 
 ### Boundary Highlight

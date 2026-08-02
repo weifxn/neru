@@ -386,6 +386,7 @@ func newDefaultConfig() *Config {
 				PaddingY:         DefaultHintPaddingY,
 				BorderWidth:      1,
 				Placement:        "bottom",
+				LabelAnchor:      "center",
 				BackgroundColor:  Color{},
 				TextColor:        Color{},
 				MatchedTextColor: Color{},

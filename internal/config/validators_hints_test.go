@@ -68,6 +68,47 @@ func TestValidateHints_UIPlacement(t *testing.T) {
 	}
 }
 
+func TestValidateHints_UILabelAnchor(t *testing.T) {
+	validAnchors := []string{
+		"center",
+		"left",
+	}
+
+	for _, anchor := range validAnchors {
+		cfg := config.DefaultConfig()
+		cfg.Hints.UI.LabelAnchor = anchor
+
+		err := cfg.ValidateHints()
+		if err != nil {
+			t.Fatalf("ValidateHints() expected label anchor %q to be valid, got %v", anchor, err)
+		}
+	}
+
+	cfg := config.DefaultConfig()
+	cfg.Hints.UI.LabelAnchor = ""
+
+	err := cfg.ValidateHints()
+	if err != nil {
+		t.Fatalf("ValidateHints() expected empty label anchor to be valid, got %v", err)
+	}
+
+	if cfg.Hints.UI.LabelAnchor != "center" {
+		t.Fatalf(
+			"ValidateHints() expected empty label anchor to normalize to %q, got %q",
+			"center",
+			cfg.Hints.UI.LabelAnchor,
+		)
+	}
+
+	cfg = config.DefaultConfig()
+	cfg.Hints.UI.LabelAnchor = "right"
+
+	err = cfg.ValidateHints()
+	if err == nil {
+		t.Fatal("ValidateHints() expected error for invalid hints.ui.label_anchor")
+	}
+}
+
 func TestValidateHints_PositiveUnitFloat(t *testing.T) {
 	// merge_iou_threshold cannot be 0
 	cfg := config.DefaultConfig()

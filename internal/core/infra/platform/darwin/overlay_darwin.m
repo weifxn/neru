@@ -116,6 +116,7 @@ static const CGFloat kHintArrowHeight = 1.0;
 static const CGFloat kHintArrowWidthMultiplier = 3.5;
 /// Vertical gap between the arrow tip and the target element.
 static const CGFloat kHintArrowGap = 1.0;
+static const CGFloat kHintLeftAnchorInset = 2.0;
 
 typedef NS_ENUM(NSInteger, HintPlacement) {
 	HintPlacementTop = 1,
@@ -141,6 +142,7 @@ typedef NS_ENUM(NSInteger, HintPlacement) {
 @property(nonatomic, assign) BOOL hintBoundaryHighlightEnabled;     ///< Draw target boundary highlight
 @property(nonatomic, assign) CGFloat hintBoundaryBorderWidth;       ///< Target boundary stroke width
 @property(nonatomic, assign) CGFloat hintBoundaryBorderRadius;      ///< Target boundary corner radius
+@property(nonatomic, assign) int hintLabelAnchor;                   ///< Horizontal label anchor (HINT_LABEL_ANCHOR_*)
 @property(nonatomic, strong) SearchInputItem *searchInput;          ///< Active hints search input
 @property(nonatomic, strong) NSFont *searchInputFont;               ///< Search input font
 @property(nonatomic, strong) NSColor *searchInputTextColor;         ///< Search input text color
@@ -790,6 +792,7 @@ typedef NS_ENUM(NSInteger, HintPlacement) {
 	self.hintBoundaryHighlightEnabled = style.boundaryHighlightEnabled ? YES : NO;
 	self.hintBoundaryBorderWidth = style.boundaryBorderWidth >= 0 ? style.boundaryBorderWidth : 1.0;
 	self.hintBoundaryBorderRadius = style.boundaryBorderRadius >= 0 ? style.boundaryBorderRadius : 4.0;
+	self.hintLabelAnchor = style.labelAnchor;
 }
 
 /// Create color from hex string
@@ -917,28 +920,37 @@ typedef NS_ENUM(NSInteger, HintPlacement) {
 }
 
 /// Compute the hint label frame in view coordinates.
+/// elementWidth is the target element's width; with HINT_LABEL_ANCHOR_LEFT the
+/// label hugs the element's left edge instead of centering on it, so labels of
+/// wide multi-line targets (e.g. web block links) stay attached to where the
+/// content starts.
 - (NSRect)hintRectForPlacement:(HintPlacement)placement
                       position:(NSPoint)position
                       boxWidth:(CGFloat)boxWidth
                      boxHeight:(CGFloat)boxHeight
                    arrowHeight:(CGFloat)arrowHeight
-                  screenHeight:(CGFloat)screenHeight {
+                  screenHeight:(CGFloat)screenHeight
+                  elementWidth:(CGFloat)elementWidth {
 	CGFloat targetX = position.x;
 	CGFloat targetY = screenHeight - position.y;
-	CGFloat x = targetX - boxWidth / 2.0;
+
+	CGFloat x;
+	if (self.hintLabelAnchor == HINT_LABEL_ANCHOR_LEFT && elementWidth > 0.0) {
+		x = targetX - elementWidth / 2.0 + kHintLeftAnchorInset;
+	} else {
+		x = targetX - boxWidth / 2.0;
+	}
+
 	CGFloat y = targetY - boxHeight / 2.0;
 
 	switch (placement) {
 	case HintPlacementTop:
-		x = targetX - boxWidth / 2.0;
 		y = targetY + kHintArrowGap;
 		break;
 	case HintPlacementCenter:
-		x = targetX - boxWidth / 2.0;
 		y = targetY - boxHeight / 2.0;
 		break;
 	case HintPlacementBottom:
-		x = targetX - boxWidth / 2.0;
 		y = targetY - kHintArrowGap - arrowHeight - boxHeight;
 		break;
 	}
@@ -1142,7 +1154,8 @@ typedef NS_ENUM(NSInteger, HintPlacement) {
 	                                       boxWidth:boxWidth
 	                                      boxHeight:boxHeight
 	                                    arrowHeight:arrowHeight
-	                                   screenHeight:screenHeight];
+	                                   screenHeight:screenHeight
+	                                   elementWidth:hint.size.width];
 
 	// Expand by border width + 1pt to cover anti-aliased stroke edges
 	CGFloat expand = ceil(self.hintBorderWidth / 2.0) + 1.0;
@@ -1325,7 +1338,14 @@ typedef NS_ENUM(NSInteger, HintPlacement) {
 		                                    boxWidth:boxWidth
 		                                   boxHeight:boxHeight
 		                                 arrowHeight:arrowHeight
-		                                screenHeight:screenHeight];
+		                                screenHeight:screenHeight
+		                                elementWidth:hint.size.width];
+
+		// With a left-anchored label the arrow should point at the label's own
+		// midpoint rather than stretch toward the element's distant center.
+		if (self.hintLabelAnchor == HINT_LABEL_ANCHOR_LEFT) {
+			elementCenterX = NSMidX(hintRect);
+		}
 		NSRect boundaryRect = NSZeroRect;
 		if (self.hintBoundaryHighlightEnabled && hint.size.width > 0.0 && hint.size.height > 0.0) {
 			boundaryRect = NSMakeRect(
@@ -2333,6 +2353,7 @@ void NeruDrawHints(OverlayWindow window, HintData *hints, int count, HintStyle s
 			    .paddingY = style.paddingY,
 			    .showArrow = style.showArrow,
 			    .placement = style.placement,
+			    .labelAnchor = style.labelAnchor,
 			    .forceFlush = style.forceFlush,
 			    .boundaryHighlightEnabled = style.boundaryHighlightEnabled,
 			    .boundaryBorderWidth = style.boundaryBorderWidth,
@@ -2545,6 +2566,7 @@ void NeruDrawIncrementHints(
 	int boundaryHighlightEnabled = style.boundaryHighlightEnabled;
 	int boundaryBorderWidth = style.boundaryBorderWidth;
 	int boundaryBorderRadius = style.boundaryBorderRadius;
+	int labelAnchor = style.labelAnchor;
 
 	dispatch_async(dispatch_get_main_queue(), ^{
 		@autoreleasepool {
@@ -2602,6 +2624,7 @@ void NeruDrawIncrementHints(
 			controller.overlayView.hintBoundaryHighlightEnabled = boundaryHighlightEnabled ? YES : NO;
 			controller.overlayView.hintBoundaryBorderWidth = boundaryBorderWidth >= 0 ? boundaryBorderWidth : 1.0;
 			controller.overlayView.hintBoundaryBorderRadius = boundaryBorderRadius >= 0 ? boundaryBorderRadius : 4.0;
+			controller.overlayView.hintLabelAnchor = labelAnchor;
 
 			// Remove hints matching the given positions
 			if (positionsToRemoveArray && [positionsToRemoveArray count] > 0) {

@@ -21,6 +21,10 @@ typedef void *OverlayWindow;
 #define HINT_PLACEMENT_CENTER 2
 #define HINT_PLACEMENT_BOTTOM 3
 
+/// Hint label anchor constants (horizontal label position relative to target)
+#define HINT_LABEL_ANCHOR_CENTER 0
+#define HINT_LABEL_ANCHOR_LEFT 1
+
 /// Hint style configuration
 typedef struct {
 	int fontSize;                   ///< Font size
@@ -35,6 +39,7 @@ typedef struct {
 	int paddingY;                   ///< Vertical padding (-1 = auto)
 	int showArrow;                  ///< Show arrow (0 = no arrow, 1 = show arrow)
 	int placement;                  ///< Label placement relative to target
+	int labelAnchor;                ///< Horizontal label anchor (HINT_LABEL_ANCHOR_*)
 	int forceFlush;                 ///< Force synchronous display flush after draw (0 = coalesce, 1 = flush)
 	int boundaryHighlightEnabled;   ///< Draw target boundary highlight (0 = off, 1 = on)
 	int boundaryBorderWidth;        ///< Target boundary border width

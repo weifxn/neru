@@ -140,6 +140,17 @@ func (c *Config) ValidateHints() error {
 		)
 	}
 
+	switch c.Hints.UI.LabelAnchor {
+	case "center", "left":
+	case "":
+		c.Hints.UI.LabelAnchor = "center"
+	default:
+		return derrors.New(
+			derrors.CodeInvalidConfig,
+			"hints.ui.label_anchor must be one of center, left",
+		)
+	}
+
 	if c.Hints.SearchInputUI.FontSize < 1 || c.Hints.SearchInputUI.FontSize > maxFontSize {
 		return derrors.Newf(
 			derrors.CodeInvalidConfig,

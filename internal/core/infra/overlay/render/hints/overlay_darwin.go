@@ -62,6 +62,17 @@ func hintPlacementValue(placement string) int {
 	}
 }
 
+func hintLabelAnchorValue(anchor string) int {
+	switch anchor {
+	case "left":
+		return int(C.HINT_LABEL_ANCHOR_LEFT)
+	case "center", "":
+		return int(C.HINT_LABEL_ANCHOR_CENTER)
+	default:
+		return int(C.HINT_LABEL_ANCHOR_CENTER)
+	}
+}
+
 // Overlay manages the rendering of hint overlays using native platform APIs.
 type Overlay struct {
 	window C.OverlayWindow
@@ -103,6 +114,7 @@ type StyleMode struct {
 	paddingY                 int
 	borderWidth              int
 	placement                string
+	labelAnchor              string
 	backgroundColor          string
 	textColor                string
 	matchedTextColor         string
@@ -147,6 +159,12 @@ func (s StyleMode) BorderWidth() int {
 // Placement returns the hint label placement relative to the target.
 func (s StyleMode) Placement() string {
 	return s.placement
+}
+
+// LabelAnchor returns the horizontal label anchor relative to the target
+// ("center" or "left").
+func (s StyleMode) LabelAnchor() string {
+	return s.labelAnchor
 }
 
 // BackgroundColor returns the background color.
@@ -362,6 +380,7 @@ func BuildStyle(cfg config.HintsConfig, theme config.ThemeProvider) StyleMode {
 		paddingY:     cfg.UI.PaddingY,
 		borderWidth:  cfg.UI.BorderWidth,
 		placement:    cfg.UI.Placement,
+		labelAnchor:  cfg.UI.LabelAnchor,
 		backgroundColor: cfg.UI.BackgroundColor.ForTheme(
 			theme,
 			config.HintsBackgroundColorLight,
@@ -594,6 +613,7 @@ func (o *Overlay) drawHintsInternal(hints []*Hint, style StyleMode, showArrow bo
 		paddingY:                 C.int(style.PaddingY()),
 		showArrow:                C.int(arrowFlag),
 		placement:                C.int(hintPlacementValue(style.Placement())),
+		labelAnchor:              C.int(hintLabelAnchorValue(style.LabelAnchor())),
 		boundaryHighlightEnabled: C.int(boolToInt(style.BoundaryHighlightEnabled())),
 		boundaryBorderWidth:      C.int(style.BoundaryBorderWidth()),
 		boundaryBorderRadius:     C.int(style.BoundaryBorderRadius()),
@@ -847,6 +867,7 @@ func (o *Overlay) drawHintsIncrementalStructural(
 		paddingY:                 C.int(currentStyle.PaddingY()),
 		showArrow:                C.int(arrowFlag),
 		placement:                C.int(hintPlacementValue(currentStyle.Placement())),
+		labelAnchor:              C.int(hintLabelAnchorValue(currentStyle.LabelAnchor())),
 		boundaryHighlightEnabled: C.int(boolToInt(currentStyle.BoundaryHighlightEnabled())),
 		boundaryBorderWidth:      C.int(currentStyle.BoundaryBorderWidth()),
 		boundaryBorderRadius:     C.int(currentStyle.BoundaryBorderRadius()),

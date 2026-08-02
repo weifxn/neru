@@ -118,6 +118,7 @@ padding_x = -1                              # -1 = auto based on font size
 padding_y = -1                              # -1 = auto based on font size
 border_width = 1
 placement = "bottom"                        # top, center, bottom
+label_anchor = "center"                     # center, left (left pins labels to the target's left edge)
 
 [hints.search_input_ui]
 font_size = 10
