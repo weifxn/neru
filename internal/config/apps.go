@@ -166,7 +166,37 @@ func (c *HintsConfig) ClickableRolesForApp(bundleID string) []string {
 		merged.ClickableRoles = append(merged.ClickableRoles, RoleDockItem)
 	}
 
-	return element.ResolveRolesForCurrentPlatform(merged.ClickableRoles).Native
+	native := element.ResolveRolesForCurrentPlatform(merged.ClickableRoles).Native
+
+	// Per-app exclusions are applied after resolution so that entries match
+	// regardless of which vocabulary (semantic or native-prefixed) either
+	// side was written in, and after additional_clickable_roles were merged
+	// so exclusions win over both the global list and per-app additions.
+	appConfig := c.AppConfigForBundleID(bundleID)
+	if appConfig == nil || len(appConfig.ExcludedClickable) == 0 {
+		return native
+	}
+
+	excludedNative := element.ResolveRolesForCurrentPlatform(appConfig.ExcludedClickable).Native
+	if len(excludedNative) == 0 {
+		return native
+	}
+
+	excluded := make(map[string]struct{}, len(excludedNative))
+	for _, role := range excludedNative {
+		excluded[role] = struct{}{}
+	}
+
+	kept := make([]string, 0, len(native))
+	for _, role := range native {
+		if _, ok := excluded[role]; ok {
+			continue
+		}
+
+		kept = append(kept, role)
+	}
+
+	return kept
 }
 
 // ResolvedClickableRoles returns the native accessibility role names for the

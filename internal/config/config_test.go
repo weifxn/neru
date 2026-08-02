@@ -146,6 +146,55 @@ func TestConfig_ClickableRolesForApp(t *testing.T) {
 			}, // Should be deduplicated
 		},
 		{
+			name: "with excluded roles",
+			config: config.Config{
+				Hints: config.HintsConfig{
+					ClickableRoles: []string{TestRoleButton, TestRoleLink, TestRoleTextField},
+					AppConfigs: []config.AppConfig{
+						{
+							BundleID:          testBundleIDA,
+							ExcludedClickable: []string{TestRoleLink},
+						},
+					},
+				},
+			},
+			bundleID: testBundleIDA,
+			want:     []string{TestRoleButton, TestRoleTextField},
+		},
+		{
+			name: "excluded roles override additional roles",
+			config: config.Config{
+				Hints: config.HintsConfig{
+					ClickableRoles: []string{TestRoleButton, TestRoleLink},
+					AppConfigs: []config.AppConfig{
+						{
+							BundleID:            testBundleIDA,
+							AdditionalClickable: []string{TestRoleTextField},
+							ExcludedClickable:   []string{TestRoleTextField, TestRoleLink},
+						},
+					},
+				},
+			},
+			bundleID: testBundleIDA,
+			want:     []string{TestRoleButton},
+		},
+		{
+			name: "excluded roles ignored for other apps",
+			config: config.Config{
+				Hints: config.HintsConfig{
+					ClickableRoles: []string{TestRoleButton, TestRoleLink},
+					AppConfigs: []config.AppConfig{
+						{
+							BundleID:          testBundleIDA,
+							ExcludedClickable: []string{TestRoleLink},
+						},
+					},
+				},
+			},
+			bundleID: testBundleIDB,
+			want:     []string{TestRoleButton, TestRoleLink},
+		},
+		{
 			name: "with menubar hints",
 			config: config.Config{
 				Hints: config.HintsConfig{

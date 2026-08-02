@@ -873,6 +873,7 @@ You can also mix directions per-app via `[hints.app_configs]` or per-activation 
 | `strategy`                   | string | Override element detection strategy for this app (`"axtree"` or `"vision"`). Empty string = use global `hints.strategy`.                                                                  |
 | `label_direction`            | string | Override hint label algorithm for this app (`"normal"` or `"reverse"`). Empty string = use global `hints.label_direction`. See [Choosing a label direction](#choosing-a-label-direction). |
 | `additional_clickable_roles` | array  | Extra roles to treat as clickable, same vocabulary as [`clickable_roles`](#clickable-roles)                                                                                              |
+| `excluded_clickable_roles`   | array  | Roles to drop from the merged clickable set for this app, same vocabulary as [`clickable_roles`](#clickable-roles). Applied after `additional_clickable_roles`, so exclusions win over both the global list and per-app additions. Useful for silencing roles that are noisy in one app (e.g. `cell`/`row` table wrappers in browsers). |
 | `ignore_clickable_check`     | bool   | Skip clickability heuristic for this app                                                                                                                                                  |
 | `visible_check_enabled`      | bool   | Enable visibility hit-test for this app                                                                                                                                                   |
 | `hotkeys`                    | map    | [per-app hotkey overrides](#per-app-hotkey-overrides)                                                                                                                                     |
@@ -883,6 +884,7 @@ bundle_id = "com.apple.Safari"
 strategy = "vision"
 label_direction = "reverse"
 additional_clickable_roles = ["link"]
+excluded_clickable_roles = ["cell", "row"]
 ignore_clickable_check = true
 visible_check_enabled = true
 ```
